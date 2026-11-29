@@ -128,7 +128,7 @@ function home(){
   const acc = S.answered ? Math.round(100*S.correct/S.answered) : 0;
   app.innerHTML = `
   <section class="hero"><div class="in">
-    <h2>9 ders, 180 soru</h2>
+    <h2>10 ders, 600 soru</h2>
     <div>Notu okuyun, testi çözün, yanlışlarınızı tekrar edin.</div>
     <div class="stats">
       <div class="stat"><b>${S.answered}</b><span>çözülen soru</span></div>
@@ -142,7 +142,7 @@ function home(){
   <div class="sec-title">Dersler</div>
   ${D.map(c => { const b = S.best[c.id], w = S.wrong.filter(x => x.startsWith(c.id+':')).length;
     return `<div class="course"><h3>${esc(c.name)}</h3>
-      <div class="meta">${b!=null ? `En iyi: ${b}/20 · Son: ${S.last[c.id]}/20` : 'Henüz çözülmedi'}${w ? ` · ${w} yanlış` : ''}</div>
+      <div class="meta">${b!=null ? `En iyi: ${b}/${c.q.length} · Son: ${S.last[c.id]}/${c.q.length}` : 'Henüz çözülmedi'}${w ? ` · ${w} yanlış` : ''}</div>
       <div class="bar"><i style="width:${b!=null?b*5:0}%"></i></div>
       <div class="actions"><button class="btn" data-go="not-${c.id}">Notu oku</button><button class="btn pri" data-go="test-${c.id}">Testi çöz</button></div></div>`; }).join('')}
   <p class="meta" style="margin-top:18px">İlerlemeniz bu cihazdaki tarayıcıda saklanır. Tarayıcı verisi silinirse sıfırlanır.</p>
@@ -255,8 +255,8 @@ function result(){
   list.forEach(([cid, qi], k) => { const a = Q.ans[k]; if(a == null) return; n++; if(a === byId[cid].q[qi].a) ok++; else wrongs.push([cid, qi]); });
   if(Q.kind === 'test' && n === list.length){ const id = list[0][0]; S.last[id] = ok; S.best[id] = Math.max(S.best[id] ?? 0, ok); save(); }
   const mins = Math.round((Date.now() - Q.start)/60000);
-  const ev = list.length === 20 && n === 20 ? (ok >= 17 ? 'Konu sağlam.' : ok >= 13 ? 'Yanlış yaptığınız konuları tekrar edin.' : 'Notu baştan okumanız iyi olur.') : '';
-  app.innerHTML = `<div class="qcard result"><div class="big">${ok}/${n}</div><p>${n < list.length ? `${list.length - n} soru boş bırakıldı. ` : ''}${ev}</p><p class="meta">Süre: ${mins} dk (hedef: 20 soru için 25 dk)</p></div>
+  const ev = n === list.length && n >= 20 ? (ok >= Math.ceil(n*0.85) ? 'Konu sağlam.' : ok >= Math.ceil(n*0.65) ? 'Yanlış yaptığınız konuları tekrar edin.' : 'Notu baştan okumanız iyi olur.') : '';
+  app.innerHTML = `<div class="qcard result"><div class="big">${ok}/${n}</div><p>${n < list.length ? `${list.length - n} soru boş bırakıldı. ` : ''}${ev}</p><p class="meta">Süre: ${mins} dk (hedef: ${list.length} soru için ${Math.round(list.length*1.25)} dk)</p></div>
     <div class="sec-title">Yanlış yaptığınız sorular</div>
     ${wrongs.length ? wrongs.map(([cid, qi]) => { const q = byId[cid].q[qi]; return `<div class="wl"><div class="qsrc">${esc(byId[cid].name)} · Soru ${qi+1} · Cevap ${'ABCDE'[q.a]}</div><div>${esc(q.s[0])}</div>${q.r?`<button class="lnk" data-c="${cid}" data-r="${esc(q.r)}">Notta göster: ${esc(q.r)} ›</button>`:''}</div>`; }).join('') : '<p class="empty">Yanlış yok.</p>'}
     <div class="nav"><button class="btn" data-go="home">Ana sayfa</button><button class="btn pri" id="again">Tekrar çöz</button></div>`;
