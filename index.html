@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Hâkimlik">
+<meta name="theme-color" content="#7a1f2b">
+<title>Hâkimlik Çalışma</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,500;7..72,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: sakin, odaklı bir çalışma defteri; sınav kitabı ciddiyeti
+   IDEA: cebe sığan bir ders kitabı + test föyü
+   PICTURE: uygulamanın kendisi: ders listesi, not, soru kartı
+   COLOUR and TYPE: bordo kapak bandı, beyaz sayfa, mavi bağlantı; Literata başlık, Inter metin
+   LAYOUT: tek sütun, telefon öncelikli, 760px'te ortalanır */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#121214);--ink:light-dark(#1b1b1f,#ececf0);--mute:light-dark(#62626b,#a2a2ad);
+--line:light-dark(#e6e3dd,#2c2c31);--card:light-dark(#f6f5f2,#1c1c20);--brand:#7a1f2b;--brand2:light-dark(#7a1f2b,#e08a96);
+--link:light-dark(#1d5fbf,#7fb0ff);--ok:light-dark(#1f7a3a,#6fd08c);--okbg:light-dark(#e6f4ea,#173222);--bad:light-dark(#b3261e,#ff8a80);--badbg:light-dark(#fbe9e7,#3a1a19);
+--anahtar:light-dark(#fbebeb,#3a2224);--unutma:light-dark(#f9eeda,#3a3020);--dikkat:light-dark(#f9ece7,#3b2620);--osym:light-dark(#e7f1fb,#1d2b3a);--guncel:light-dark(#e5f4e4,#1d3320);--ornek:light-dark(#efedff,#2a2740)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:120px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit}
+.top{position:sticky;top:0;z-index:5;background:var(--brand);color:#fff;padding:calc(env(safe-area-inset-top) + 10px) max(16px,env(safe-area-inset-right)) 10px max(16px,env(safe-area-inset-left))}
+.top .row{display:flex;align-items:center;gap:8px;max-width:760px;margin:0 auto}
+.top h1{font:600 19px/1.2 Literata,Georgia,serif;margin:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ib{min-width:44px;height:44px;border:0;border-radius:10px;background:rgba(255,255,255,.14);color:#fff;font-size:15px;font-weight:600;padding:0 12px;cursor:pointer}
+.ib:focus-visible,.btn:focus-visible,.opt:focus-visible{outline:3px solid var(--link);outline-offset:2px}
+main{max-width:760px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-left)) calc(40px + env(safe-area-inset-bottom))}
+.hero{background:var(--brand);color:#fff;margin:-16px calc(-1*max(16px,env(safe-area-inset-left))) 18px;padding:6px max(16px,env(safe-area-inset-left)) 22px}
+.hero .in{max-width:760px;margin:0 auto}
+.hero h2{font:600 30px/1.1 Literata,Georgia,serif;margin:4px 0 6px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}
+.stat{background:rgba(255,255,255,.12);border-radius:12px;padding:10px}
+.stat b{display:block;font:600 24px/1.1 Literata,serif}.stat span{font-size:13px;opacity:.85}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 18px}
+.btn{min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:10px 14px;font-weight:600;cursor:pointer;text-align:center}
+.btn.pri{background:var(--brand);border-color:var(--brand);color:#fff}
+.btn:disabled{opacity:.45}
+.course{border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px}
+.course h3{font:600 18px/1.25 Literata,Georgia,serif;margin:0 0 4px}
+.meta{color:var(--mute);font-size:14px}
+.bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin:10px 0}.bar i{display:block;height:100%;background:var(--brand2)}
+.course .actions{margin:8px 0 0}
+.sec-title{font:600 14px/1.2 Inter,sans-serif;color:var(--mute);margin:22px 0 10px}
+/* note */
+.tools{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.tools input{flex:1 1 180px;font-size:16px;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 12px}
+.toc{border:1px solid var(--line);border-radius:12px;padding:6px 0;margin-bottom:14px}
+.toc a{display:block;padding:9px 14px;color:var(--ink);text-decoration:none;font-size:15px}
+.toc a:active{background:var(--card)}
+.note{font-size:var(--fs,16px)}
+.note h2{font:600 1.45em/1.2 Literata,Georgia,serif;margin:1.6em 0 .5em;padding-top:.4em;border-top:2px solid var(--brand2)}
+.note h3{font:600 1.15em/1.3 Literata,Georgia,serif;margin:1.3em 0 .4em}
+.note p{margin:.5em 0}
+.note ul{margin:.3em 0;padding-left:1.3em}.note ul.l2{padding-left:2.6em}.note li{margin:.25em 0}
+.box{border-radius:12px;padding:12px 14px;margin:.8em 0}
+.box .lb{display:block;font-size:12px;font-weight:600;letter-spacing:.02em;margin-bottom:3px;opacity:.85}
+.box.anahtar{background:var(--anahtar)}.box.unutma{background:var(--unutma)}.box.dikkat{background:var(--dikkat)}.box.osym{background:var(--osym)}.box.guncel{background:var(--guncel)}.box.ornek{background:var(--ornek)}
+.tw{overflow-x:auto;margin:.8em 0;border:1px solid var(--line);border-radius:10px}
+table{border-collapse:collapse;width:100%;font-size:.9em}
+td,th{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:var(--card);font-weight:600}
+tr:last-child td{border-bottom:0}
+.note img{width:100%;height:auto;border-radius:10px;margin:.8em 0 .2em;background:#fff}
+.cap{font-size:13px;color:var(--mute);margin:0 0 .8em}
+mark{background:#ffe066;color:#1b1b1f;border-radius:3px}
+mark.cur{background:#ff9f1a}
+/* quiz */
+.prog{display:flex;justify-content:space-between;color:var(--mute);font-size:14px;margin-bottom:6px}
+.qcard{border:1px solid var(--line);border-radius:16px;padding:16px}
+.qsrc{font-size:13px;color:var(--brand2);font-weight:600;margin-bottom:6px}
+.stem p{margin:0 0 .6em;font-size:17px}.stem p.pr{margin:.2em 0 .2em .5em;font-size:16px}
+.opt{display:flex;gap:10px;width:100%;text-align:left;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:12px;margin-top:8px;cursor:pointer;min-height:48px;font-size:16px}
+.opt .k{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--card);font-weight:600;font-size:14px}
+.opt.ok{border-color:var(--ok);background:var(--okbg)}.opt.ok .k{background:var(--ok);color:#fff}
+.opt.bad{border-color:var(--bad);background:var(--badbg)}.opt.bad .k{background:var(--bad);color:#fff}
+.exp{margin-top:14px;padding:12px 14px;border-radius:12px;background:var(--card);font-size:15px}
+.exp b.v{display:block;margin-bottom:4px}
+.lnk{color:var(--link);background:none;border:0;padding:8px 0 0;font-weight:600;cursor:pointer;min-height:44px}
+.nav{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.result{text-align:center;padding:10px 0 4px}
+.result .big{font:600 56px/1 Literata,serif;color:var(--brand2)}
+.wl{border-top:1px solid var(--line);padding:10px 0}
+.empty{color:var(--mute);text-align:center;padding:30px 10px}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#1b1b1f;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 10px;padding-inline-start:calc(8em + 10px);text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:600;color:var(--mute)}.stack td:empty{display:none}.stack td:first-child{padding-inline-start:10px;font-weight:600}.stack td:first-child::before{content:none}}
+</style>
+</head>
+<body>
+<header class="top"><div class="row"><button class="ib" id="back" aria-label="Geri" hidden>‹ Geri</button><h1 id="ttl">Hâkimlik Çalışma</h1><span id="tbx"></span></div></header>
+<main id="app"><p class="empty">Yükleniyor…</p></main>
+<div class="toast" id="toast"></div>
+<script>
+{
+const $ = s => document.querySelector(s);
+const app = $('#app'), ttl = $('#ttl'), back = $('#back'), tbx = $('#tbx');
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let D = [], byId = {};
+const mem = {};
+const store = {
+  get(k, d){ try{ const v = localStorage.getItem('hk_'+k); return v ? JSON.parse(v) : d; }catch(e){ return k in mem ? mem[k] : d; } },
+  set(k, v){ mem[k] = v; try{ localStorage.setItem('hk_'+k, JSON.stringify(v)); }catch(e){} }
+};
+let S = store.get('state', {best:{}, last:{}, wrong:[], answered:0, correct:0, fs:16});
+const save = () => store.set('state', S);
+function toast(m){ const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(()=>t.classList.remove('on'), 1600); }
+const LABEL = {anahtar:'ANAHTAR BİLGİ', unutma:'UNUTMA!', dikkat:'DİKKAT!!!', osym:'ÖSYM', guncel:'2026 GÜNCEL', ornek:'ÖRNEK'};
+
+function go(h){ if(location.hash === '#'+h) route(); else location.hash = h; }
+back.onclick = () => { if(history.length > 1) history.back(); else go('home'); };
+window.addEventListener('hashchange', route);
+
+/* ---------- home ---------- */
+function home(){
+  ttl.textContent = 'Hâkimlik Çalışma'; back.hidden = true; tbx.innerHTML = '';
+  const acc = S.answered ? Math.round(100*S.correct/S.answered) : 0;
+  app.innerHTML = `
+  <section class="hero"><div class="in">
+    <h2>9 ders, 180 soru</h2>
+    <div>Notu okuyun, testi çözün, yanlışlarınızı tekrar edin.</div>
+    <div class="stats">
+      <div class="stat"><b>${S.answered}</b><span>çözülen soru</span></div>
+      <div class="stat"><b>%${acc}</b><span>doğruluk</span></div>
+      <div class="stat"><b>${S.wrong.length}</b><span>tekrar bekleyen</span></div>
+    </div></div></section>
+  <div class="actions">
+    <button class="btn pri" data-go="karisik">Karışık deneme (20)</button>
+    <button class="btn" data-go="yanlislar" ${S.wrong.length?'':'disabled'}>Yanlışlarım (${S.wrong.length})</button>
+  </div>
+  <div class="sec-title">Dersler</div>
+  ${D.map(c => { const b = S.best[c.id], w = S.wrong.filter(x => x.startsWith(c.id+':')).length;
+    return `<div class="course"><h3>${esc(c.name)}</h3>
+      <div class="meta">${b!=null ? `En iyi: ${b}/20 · Son: ${S.last[c.id]}/20` : 'Henüz çözülmedi'}${w ? ` · ${w} yanlış` : ''}</div>
+      <div class="bar"><i style="width:${b!=null?b*5:0}%"></i></div>
+      <div class="actions"><button class="btn" data-go="not-${c.id}">Notu oku</button><button class="btn pri" data-go="test-${c.id}">Testi çöz</button></div></div>`; }).join('')}
+  <p class="meta" style="margin-top:18px">İlerlemeniz bu cihazdaki tarayıcıda saklanır. Tarayıcı verisi silinirse sıfırlanır.</p>
+  <button class="btn" id="reset" style="width:100%;margin-top:8px">İlerlemeyi sıfırla</button>`;
+  app.querySelectorAll('[data-go]').forEach(b => b.onclick = () => go(b.dataset.go));
+  $('#reset').onclick = e => { const b = e.currentTarget; if(b.dataset.c){ S = {best:{}, last:{}, wrong:[], answered:0, correct:0, fs:S.fs}; save(); home(); toast('İlerleme sıfırlandı'); } else { b.dataset.c = 1; b.textContent = 'Emin misiniz? Tekrar dokunun'; } };
+}
+
+/* ---------- note ---------- */
+function noteHTML(c){
+  let h = '', h2 = 0, h3 = 0, inList = null; const toc = [];
+  const close = () => { if(inList){ h += '</ul>'; inList = null; } };
+  c.note.forEach(b => {
+    if(b.t !== 'li') close();
+    if(b.t === 'h2'){ h2++; h3 = 0; toc.push([`s${h2}`, b.h]); h += `<h2 id="s${h2}" data-r="${esc(b.h.split('.')[0])}">${b.h}</h2>`; }
+    else if(b.t === 'h3'){ h3++; h += `<h3 id="s${h2}-${h3}" data-r="${esc(b.h.split('.')[0])}">${b.h}</h3>`; }
+    else if(b.t === 'p') h += `<p>${b.h}</p>`;
+    else if(b.t === 'li'){ const cls = b.lvl >= 2 ? 'l2' : 'l1'; if(inList !== cls){ close(); h += `<ul class="${cls}">`; inList = cls; } h += `<li>${b.h}</li>`; }
+    else if(b.t === 'box') h += `<div class="box ${b.k}"><span class="lb">${esc(LABEL[b.k]||b.label)}</span>${b.h}</div>`;
+    else if(b.t === 'table'){ const rows = b.rows; const head = b.head ? `<thead><tr>${rows[0].map(x=>`<th>${x}</th>`).join('')}</tr></thead>` : '';
+      h += `<div class="tw"><table class="${b.head?'stack':''}">${head}<tbody>${(b.head?rows.slice(1):rows).map(r=>`<tr>${r.map(x=>`<td>${x}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`; }
+    else if(b.t === 'img') h += `<img src="img/${esc(b.src)}" alt="Şema" loading="lazy">`;
+    else if(b.t === 'cap') h += `<p class="cap">${b.h}</p>`;
+  });
+  close();
+  return {h, toc};
+}
+function note(id, ref){
+  const c = byId[id]; if(!c) return go('home');
+  ttl.textContent = c.name; back.hidden = false;
+  tbx.innerHTML = `<button class="ib" id="fsm" aria-label="Yazıyı küçült">A−</button> <button class="ib" id="fsp" aria-label="Yazıyı büyüt">A+</button>`;
+  const {h, toc} = noteHTML(c);
+  app.innerHTML = `<div class="tools"><input id="q" type="search" placeholder="Notta ara" enterkeyhint="search"><button class="btn" id="nx">Sonraki</button><button class="btn" id="tg">İçindekiler</button></div>
+    <div class="meta" id="hits" style="margin:-4px 0 10px"></div>
+    <nav class="toc" id="toc" hidden>${toc.map(([i,t])=>`<a href="#${'not-'+id}" data-s="${i}">${t}</a>`).join('')}</nav>
+    <article class="note" id="note" style="--fs:${S.fs}px">${h}</article>
+    <div class="actions" style="margin-top:24px"><button class="btn" data-go="home">Ana sayfa</button><button class="btn pri" data-go="test-${id}">Testi çöz</button></div>`;
+  const art = $('#note'), orig = art.innerHTML;
+  $('#tg').onclick = () => $('#toc').hidden = !$('#toc').hidden;
+  app.querySelectorAll('#toc a').forEach(a => a.onclick = e => { e.preventDefault(); $('#toc').hidden = true; document.getElementById(a.dataset.s).scrollIntoView(); });
+  app.querySelectorAll('[data-go]').forEach(b => b.onclick = () => go(b.dataset.go));
+  const setFs = d => { S.fs = Math.max(13, Math.min(22, S.fs + d)); save(); art.style.setProperty('--fs', S.fs+'px'); };
+  $('#fsm').onclick = () => setFs(-1); $('#fsp').onclick = () => setFs(1);
+  let marks = [], cur = -1;
+  const search = () => {
+    const term = $('#q').value.trim(); art.innerHTML = orig; marks = []; cur = -1;
+    if(term.length < 2){ $('#hits').textContent = ''; return; }
+    const low = term.toLocaleLowerCase('tr');
+    const walker = document.createTreeWalker(art, NodeFilter.SHOW_TEXT); const nodes = [];
+    while(walker.nextNode()) nodes.push(walker.currentNode);
+    nodes.forEach(n => { const t = n.nodeValue, tl = t.toLocaleLowerCase('tr'); let i = tl.indexOf(low); if(i < 0) return;
+      const f = document.createDocumentFragment(); let p = 0;
+      while(i >= 0){ f.append(t.slice(p, i)); const m = document.createElement('mark'); m.textContent = t.slice(i, i+term.length); f.append(m); marks.push(m); p = i + term.length; i = tl.indexOf(low, p); }
+      f.append(t.slice(p)); n.replaceWith(f); });
+    $('#hits').textContent = marks.length ? `${marks.length} sonuç` : 'Sonuç yok';
+    next();
+  };
+  const next = () => { if(!marks.length) return; if(cur >= 0) marks[cur].classList.remove('cur'); cur = (cur+1) % marks.length; marks[cur].classList.add('cur'); marks[cur].scrollIntoView({block:'center'}); $('#hits').textContent = `${cur+1} / ${marks.length} sonuç`; };
+  let tmr; $('#q').oninput = () => { clearTimeout(tmr); tmr = setTimeout(search, 350); };
+  $('#q').onkeydown = e => { if(e.key === 'Enter'){ e.preventDefault(); next(); } };
+  $('#nx').onclick = next;
+  if(ref) jump(ref); else window.scrollTo(0, 0);
+}
+function jump(ref){
+  const m = ref.match(/^([IVXL]+)(?:\.([A-Z]))?/); if(!m) return window.scrollTo(0,0);
+  const h2s = [...document.querySelectorAll('#note h2')]; const h2 = h2s.find(x => x.dataset.r === m[1]);
+  let el = h2;
+  if(h2 && m[2]){ let n = h2.nextElementSibling; while(n && n.tagName !== 'H2'){ if(n.tagName === 'H3' && n.dataset.r === m[2]){ el = n; break; } n = n.nextElementSibling; } }
+  if(el){ el.scrollIntoView(); el.style.background = 'var(--card)'; setTimeout(()=>el.style.background='', 1800); }
+}
+
+/* ---------- quiz ---------- */
+let Q = null;
+function startQuiz(kind, list, title){
+  Q = {kind, list, title, i:0, ans:[], start:Date.now()};
+  quiz();
+}
+function quiz(){
+  const {list, i} = Q; ttl.textContent = Q.title; back.hidden = false; tbx.innerHTML = '';
+  if(i >= list.length) return result();
+  const [cid, qi] = list[i], c = byId[cid], q = c.q[qi], done = Q.ans[i];
+  const correct = Q.ans.filter((a, k) => a != null && a === byId[list[k][0]].q[list[k][1]].a).length;
+  app.innerHTML = `<div class="prog"><span>Soru ${i+1} / ${list.length}</span><span>${correct} doğru</span></div>
+    <div class="bar"><i style="width:${100*i/list.length}%"></i></div>
+    <div class="qcard">
+      ${Q.kind !== 'test' ? `<div class="qsrc">${esc(c.name)} · Soru ${qi+1}</div>` : ''}
+      <div class="stem">${q.s.map((p, k) => `<p class="${k && /^(I|II|III|IV|V)\.\s/.test(p) ? 'pr' : ''}">${k===0 && Q.kind==='test' ? `<b>${qi+1}.</b> ` : ''}${esc(p)}</p>`).join('')}</div>
+      ${q.o.map((o, k) => `<button class="opt ${done!=null ? (k===q.a ? 'ok' : (k===done ? 'bad' : '')) : ''}" data-k="${k}" ${done!=null?'disabled':''}><span class="k">${'ABCDE'[k]}</span><span>${esc(o)}</span></button>`).join('')}
+      ${done != null ? `<div class="exp"><b class="v" style="color:${done===q.a?'var(--ok)':'var(--bad)'}">${done===q.a ? 'Doğru.' : 'Yanlış. Doğru cevap '+'ABCDE'[q.a]+'.'}</b>${esc(q.e)}
+        ${q.r ? `<br><button class="lnk" id="ref">Notta göster: ${esc(q.r)} ›</button>` : ''}</div>` : ''}
+    </div>
+    <div class="nav"><button class="btn" id="prev" ${i?'':'disabled'}>‹ Önceki</button><button class="btn pri" id="next" ${done!=null?'':'disabled'}>${i+1===list.length?'Sonucu gör':'Sonraki ›'}</button></div>
+    <button class="lnk" id="quit" style="width:100%">Testi bitir</button>`;
+  app.querySelectorAll('.opt').forEach(b => b.onclick = () => answer(+b.dataset.k));
+  $('#prev').onclick = () => { Q.i--; quiz(); window.scrollTo(0,0); };
+  $('#next').onclick = () => { Q.i++; quiz(); window.scrollTo(0,0); };
+  $('#quit').onclick = () => { Q.i = list.length; quiz(); };
+  if($('#ref')) $('#ref').onclick = () => { pendingRef = q.r; go('not-'+cid); };
+}
+let pendingRef = null;
+function answer(k){
+  const [cid, qi] = Q.list[Q.i], q = byId[cid].q[qi], key = cid+':'+qi;
+  Q.ans[Q.i] = k; S.answered++;
+  if(k === q.a){ S.correct++; if(Q.kind === 'yanlis') S.wrong = S.wrong.filter(x => x !== key); }
+  else if(!S.wrong.includes(key)) S.wrong.push(key);
+  save(); quiz();
+}
+function result(){
+  const {list} = Q; let ok = 0, n = 0; const wrongs = [];
+  list.forEach(([cid, qi], k) => { const a = Q.ans[k]; if(a == null) return; n++; if(a === byId[cid].q[qi].a) ok++; else wrongs.push([cid, qi]); });
+  if(Q.kind === 'test' && n === list.length){ const id = list[0][0]; S.last[id] = ok; S.best[id] = Math.max(S.best[id] ?? 0, ok); save(); }
+  const mins = Math.round((Date.now() - Q.start)/60000);
+  const ev = list.length === 20 && n === 20 ? (ok >= 17 ? 'Konu sağlam.' : ok >= 13 ? 'Yanlış yaptığınız konuları tekrar edin.' : 'Notu baştan okumanız iyi olur.') : '';
+  app.innerHTML = `<div class="qcard result"><div class="big">${ok}/${n}</div><p>${n < list.length ? `${list.length - n} soru boş bırakıldı. ` : ''}${ev}</p><p class="meta">Süre: ${mins} dk (hedef: 20 soru için 25 dk)</p></div>
+    <div class="sec-title">Yanlış yaptığınız sorular</div>
+    ${wrongs.length ? wrongs.map(([cid, qi]) => { const q = byId[cid].q[qi]; return `<div class="wl"><div class="qsrc">${esc(byId[cid].name)} · Soru ${qi+1} · Cevap ${'ABCDE'[q.a]}</div><div>${esc(q.s[0])}</div>${q.r?`<button class="lnk" data-c="${cid}" data-r="${esc(q.r)}">Notta göster: ${esc(q.r)} ›</button>`:''}</div>`; }).join('') : '<p class="empty">Yanlış yok.</p>'}
+    <div class="nav"><button class="btn" data-go="home">Ana sayfa</button><button class="btn pri" id="again">Tekrar çöz</button></div>`;
+  app.querySelectorAll('.lnk[data-c]').forEach(b => b.onclick = () => { pendingRef = b.dataset.r; go('not-'+b.dataset.c); });
+  app.querySelectorAll('[data-go]').forEach(b => b.onclick = () => go(b.dataset.go));
+  $('#again').onclick = () => startQuiz(Q.kind, Q.kind === 'karisik' ? mixed() : Q.kind === 'yanlis' ? wrongList() : Q.list, Q.title);
+  window.scrollTo(0,0);
+}
+const shuffle = a => { for(let i = a.length-1; i > 0; i--){ const j = Math.floor(Math.random()*(i+1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const mixed = () => shuffle(D.flatMap(c => c.q.map((_, i) => [c.id, i]))).slice(0, 20);
+const wrongList = () => S.wrong.map(x => { const [c, i] = x.split(':'); return [c, +i]; }).filter(([c]) => byId[c]);
+
+function route(){
+  const h = location.hash.slice(1) || 'home';
+  if(h.startsWith('not-')){ const r = pendingRef; pendingRef = null; return note(h.slice(4), r); }
+  if(h.startsWith('test-')){ const c = byId[h.slice(5)]; if(!c) return go('home'); if(!(Q && Q.kind==='test' && Q.list[0][0]===c.id && Q.i < Q.list.length)) startQuiz('test', c.q.map((_, i) => [c.id, i]), c.name + ' · Test'); else quiz(); window.scrollTo(0,0); return; }
+  if(h === 'karisik'){ if(!(Q && Q.kind==='karisik' && Q.i < Q.list.length)) startQuiz('karisik', mixed(), 'Karışık deneme'); else quiz(); return; }
+  if(h === 'yanlislar'){ const l = wrongList(); if(!l.length){ toast('Tekrar bekleyen soru yok'); return go('home'); } if(!(Q && Q.kind==='yanlis' && Q.i < Q.list.length)) startQuiz('yanlis', l, 'Yanlışlarım'); else quiz(); return; }
+  home(); window.scrollTo(0,0);
+}
+
+if('serviceWorker' in navigator && location.protocol==='https:'){ navigator.serviceWorker.register('sw.js').catch(()=>{}); }
+fetch('data.json').then(r => r.json()).then(d => { D = d; d.forEach(c => byId[c.id] = c); route(); })
+  .catch(() => { app.innerHTML = '<p class="empty">İçerik yüklenemedi. Sayfayı yenileyin.</p>'; });
+}
+</script>
+</body>
+</html>
